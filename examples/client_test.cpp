@@ -17,6 +17,7 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         
         // 测试加法
+        std::cout<<"测试加法"<<std::endl;
         auto req1 = std::make_shared<RpcRequest>();
         req1->setId(UUID::uuid());
         req1->setMethod("add");
@@ -27,6 +28,7 @@ int main() {
         client->send(req1);
         
         // 测试乘法
+        std::cout<<"测试乘法"<<std::endl;
         auto req2 = std::make_shared<RpcRequest>();
         req2->setId(UUID::uuid());
         req2->setMethod("multiply");
@@ -36,17 +38,8 @@ int main() {
         req2->setParams(params2);
         client->send(req2);
         
-        // 测试未知请求
-        auto req3 = std::make_shared<RpcRequest>();
-        req3->setId(UUID::uuid());
-        req3->setMethod("unknown_method");
-        Json::Value params3;
-        params3["a"] = 1;
-        params3["b"] = 2;
-        req3->setParams(params3);
-        client->send(req3);
-        
         // 测试粘包处理 - 快速连续发送
+        std::cout<<"测试粘包处理 - 快速连续发送"<<std::endl;
         for(int i = 0; i < 3; i++) {
             auto req = std::make_shared<RpcRequest>();
             req->setId(UUID::uuid());
@@ -58,9 +51,18 @@ int main() {
             client->send(req);
             std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
+
+        // 测试未知请求
+        std::cout<<"测试未知请求,测试后断开连接"<<std::endl;
+        auto req3 = std::make_shared<RpcRequest>();
+        req3->setId(UUID::uuid());
+        req3->setMethod("unknown_method");
+        Json::Value params3;
+        params3["a"] = 1;
+        params3["b"] = 2;
+        req3->setParams(params3);
+        client->send(req3);
         
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        std::cout << "测试完成" << std::endl;
         
     } catch (const std::exception& e) {
         std::cout << "错误: " << e.what() << std::endl;
