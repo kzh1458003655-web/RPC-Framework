@@ -8,11 +8,11 @@ namespace rpc {
     // 定义地址类型，包含IP地址字符串和端口号整数
     typedef std::pair<std::string, int> Address;
     
-    // JSON消息基类，继承自BaseMessage，提供JSON序列化/反序列化功能
+    // JSON消息基类
     class JsonMessage : public BaseMessage {
         public:
             using ptr = std::shared_ptr<JsonMessage>;
-            // 序列化：将JSON对象转换为字符串
+            // 序列化
             virtual std::string serialize() override {
                 std::string body;
                 bool ret = JSON::serialize(_body, body);
@@ -21,28 +21,27 @@ namespace rpc {
                 }
                 return body;
             }
-            // 反序列化：将字符串解析为JSON对象
+            // 反序列化
             virtual bool unserialize(const std::string &msg) override {
                 return JSON::unserialize(msg, _body);
             }
         protected:
-            Json::Value _body;  // 保护的JSON消息体，供派生类访问
+            Json::Value _body;  // JSON消息体
     };
 
-    // JSON请求基类，所有请求类型的父类
+    // JSON请求基类
     class JsonRequest : public JsonMessage {
         public:
             using ptr = std::shared_ptr<JsonRequest>;
     };
     
-    // JSON响应基类，所有响应类型的父类
+    // JSON响应基类
     class JsonResponse : public JsonMessage {
         public:
             using ptr = std::shared_ptr<JsonResponse>;
             // 检查响应消息格式的有效性
             virtual bool check() override {
-                //在响应中，大部分的响应都只有响应状态码
-                //因此只需要判断响应状态码字段是否存在，类型是否正确即可
+                //判断响应状态码字段是否存在，类型是否正确
                 if (_body[KEY_RCODE].isNull() == true) {
                     ELOG("响应中没有响应状态码！");
                     return false;
@@ -69,15 +68,15 @@ namespace rpc {
             using ptr = std::shared_ptr<RpcRequest>;
             // 检查RPC请求格式的有效性
             virtual bool check() override {
-                //rpc请求中，包含请求方法名称-字符串，参数字段-对象
+                //RPC请求中，包含请求方法名称-字符串，参数字段-对象
                 if (_body[KEY_METHOD].isNull() == true ||
                     _body[KEY_METHOD].isString() == false) {
-                    ELOG("RPC请求中没有方法名称或方法名称类型错误！");
+                    ELOG("RPC请求中没有方法名称或方法名称类型错误!");
                     return false;
                 }
                 if (_body[KEY_PARAMS].isNull() == true ||
                     _body[KEY_PARAMS].isObject() == false) {
-                    ELOG("RPC请求中没有参数信息或参数信息类型错误！");
+                    ELOG("RPC请求中没有参数信息或参数信息类型错误!");
                     return false;
                 }
                 return true;
@@ -100,7 +99,7 @@ namespace rpc {
             }
     };
     
-    // 主题请求类，用于主题相关的操作请求
+    // 主题请求类
     class TopicRequest : public JsonRequest {
         public:
             using ptr = std::shared_ptr<TopicRequest>;
@@ -154,7 +153,7 @@ namespace rpc {
 
     };
     
-    // 服务请求类，用于服务注册、发现等操作
+    // 服务请求类
     class ServiceRequest : public JsonRequest {
         public:
             using ptr = std::shared_ptr<ServiceRequest>;
@@ -217,7 +216,7 @@ namespace rpc {
             }
     };
     
-    // RPC响应类，用于远程过程调用响应
+    // RPC响应类
     class RpcResponse : public JsonResponse {
         public:
             using ptr = std::shared_ptr<RpcResponse>;
@@ -244,13 +243,13 @@ namespace rpc {
             }
     };
     
-    // 主题响应类，用于主题操作的响应
+    // 主题响应类
     class TopicResponse : public JsonResponse {
         public:
             using ptr = std::shared_ptr<TopicResponse>;
     };
     
-    // 服务响应类，用于服务操作的响应
+    // 服务响应类
     class ServiceResponse : public JsonResponse {
         public:
             using ptr = std::shared_ptr<ServiceResponse>;
@@ -316,7 +315,7 @@ namespace rpc {
             }
     };
 
-    // 消息工厂类，用于创建各种类型的消息对象
+    // 消息工厂类
     class MessageFactory {
         public:
             // 根据消息类型枚举创建对应的消息对象
@@ -332,7 +331,8 @@ namespace rpc {
                 return BaseMessage::ptr();  // 默认返回空指针
             }
             
-            // 模板方法：使用参数创建指定类型的消息对象
+            // create函数重载
+            // 模板方法：使用参数创建指定类型的消息对象,提高效率
             template<typename T, typename ...Args>
             static std::shared_ptr<T> create(Args&& ...args) {
                 return std::make_shared<T>(std::forward(args)...);

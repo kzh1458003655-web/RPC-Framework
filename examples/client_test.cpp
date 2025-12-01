@@ -14,7 +14,6 @@ int main() {
     try {
         auto client = ClientFactory::create("127.0.0.1", 8080);
         client->connect();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
         
         // 测试加法
         std::cout<<"测试加法"<<std::endl;
@@ -38,8 +37,8 @@ int main() {
         req2->setParams(params2);
         client->send(req2);
         
-        // 测试粘包处理 - 快速连续发送
-        std::cout<<"测试粘包处理 - 快速连续发送"<<std::endl;
+        // 测试粘包处理(快速连续发送)
+        std::cout<<"测试粘包处理(快速连续发送)"<<std::endl;
         for(int i = 0; i < 3; i++) {
             auto req = std::make_shared<RpcRequest>();
             req->setId(UUID::uuid());
